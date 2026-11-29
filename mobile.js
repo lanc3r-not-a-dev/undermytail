@@ -972,20 +972,20 @@ if (isMobileDevice()) {
             id: 'button-z',
             key: 'z',
             keyCode: 90,
-            img_up: '/spr/z.svg',
-            img_down: '/spr/z_pressed.svg'
+            img_up: '/imgs/z.svg',
+            img_down: '/imgs/z_pressed.svg'
         }, {
             id: 'button-x',
             key: 'x',
             keyCode: 88,
-            img_up: '/spr/x.svg',
-            img_down: '/spr/x_pressed.svg'
+            img_up: '/imgs/x.svg',
+            img_down: '/imgs/x_pressed.svg'
         }, {
             id: 'button-c',
             key: 'c',
             keyCode: 67,
-            img_up: '/spr/c.svg',
-            img_down: '/spr/c_pressed.svg'
+            img_up: '/imgs/c.svg',
+            img_down: '/imgs/c_pressed.svg'
         }, ];
 
         buttons.forEach(buttonInfo => {
