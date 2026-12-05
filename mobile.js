@@ -700,36 +700,73 @@ if (isMobileDevice()) {
         }
         window.createOrUpdateControls = createOrUpdateControls;
 
-        function createJoystick() {
+                function createJoystick() {
             const zone = document.getElementById('joystick-zone');
             if (!zone) return;
-            zone.style.width = '195px';
-            zone.style.height = '195px';
-            zone.style.overflow = 'visible';
-
-            if (joystick && joystick.destroy) {
-                joystick.destroy();
-            }
-            joystick = new JoyStick('joystick-zone', {
-                internalFillColor: 'rgba(255,255,255,0)',
-                internalStrokeColor: 'rgba(255,255,255,0.4)',
-                externalStrokeColor: 'rgba(255,255,255,0.15)',
-            }, (stickStatus) => {
-                const x = stickStatus.x / 100;
-                const y = stickStatus.y / 100;
-                const threshold = 0.3;
-                const newKeyState = {
-                    up: false,
-                    down: false,
-                    left: false,
-                    right: false
-                };
-                if (y > threshold) newKeyState.up = true;
-                if (y < -threshold) newKeyState.down = true;
-                if (x < -threshold) newKeyState.left = true;
-                if (x > threshold) newKeyState.right = true;
-                updateKeyState(newKeyState);
+            zone.innerHTML = '';
+            Object.assign(zone.style, {
+                position: 'fixed',
+                left: '28px',
+                bottom: '28px',
+                top: 'auto',
+                width: '132px',
+                height: '132px',
+                borderRadius: '50%',
+                background: 'rgba(36,30,56,0.65)',
+                border: '4px solid #201a32',
+                boxShadow: 'inset 0 0 0 3px #483d6b',
+                touchAction: 'none',
+                overflow: 'visible'
             });
+
+            const stick = document.createElement('div');
+            Object.assign(stick.style, {
+                position: 'absolute',
+                left: '50%',
+                top: '50%',
+                width: '54px',
+                height: '54px',
+                borderRadius: '50%',
+                transform: 'translate(-50%, -50%)',
+                background: '#3f355e',
+                border: '4px solid #201a32',
+                boxShadow: '0 4px 0 #181326',
+                pointerEvents: 'none'
+            });
+            zone.appendChild(stick);
+
+            let pid = null;
+            const moveJoy = (x, y) => {
+                const r = zone.getBoundingClientRect();
+                const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+                let dx = x - cx, dy = y - cy;
+                const maxR = r.width * 0.36, d = Math.hypot(dx, dy);
+                if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; }
+                stick.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+                updateKeyState({
+                    up: dy < -14,
+                    down: dy > 14,
+                    left: dx < -14,
+                    right: dx > 14
+                });
+            };
+            const endJoy = () => {
+                pid = null;
+                stick.style.transform = 'translate(-50%, -50%)';
+                updateKeyState({ up: false, down: false, left: false, right: false });
+            };
+
+            zone.addEventListener('pointerdown', e => {
+                e.preventDefault();
+                zone.setPointerCapture(e.pointerId);
+                pid = e.pointerId;
+                moveJoy(e.clientX, e.clientY);
+            });
+            zone.addEventListener('pointermove', e => {
+                if (e.pointerId === pid) { e.preventDefault(); moveJoy(e.clientX, e.clientY); }
+            });
+            zone.addEventListener('pointerup', e => { if (e.pointerId === pid) endJoy(); });
+            zone.addEventListener('pointercancel', endJoy);
         }
 
         function createDpad() {
